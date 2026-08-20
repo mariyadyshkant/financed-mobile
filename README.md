@@ -1,56 +1,37 @@
-# Welcome to your Expo app 👋
+# FinanceD Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App mobile companion di [FinanceD](https://github.com/mariyadyshkant/finance-hub-desktop-app) (app desktop di finanza personale). React Native + Expo (Expo Router, TypeScript).
 
-## Get started
+Non riusa il frontend Svelte del desktop: parla con lo stesso backend FastAPI, ma hosted su internet (Fly.io) invece che locale, perché un telefono non può avviare un processo Python sul Mac dell'utente.
 
-1. Install dependencies
+## Scope
 
-   ```bash
-   npm install
-   ```
+MVP: solo **Dashboard** e **Transazioni** (le due sezioni più usate quotidianamente). Le altre sezioni del desktop seguiranno in futuro, una alla volta.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Sviluppo
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Al primo avvio l'app chiede URL del backend e token di accesso (schermata "Connetti") — salvati in modo sicuro con `expo-secure-store`, mai hardcoded.
 
-### Other setup steps
+## Backend
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Il backend è lo stesso repo desktop (`finance-hub-desktop-app/backend`), deployato su Fly.io con un middleware token opt-in (`API_ACCESS_TOKEN`) — vedi `.specs/plans/feature-mobile-backend-auth.md` in quel repo. Desktop e mobile leggono/scrivono lo stesso database Turso, quindi i dati restano sempre sincronizzati.
 
-## Learn more
+## Build & distribuzione
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Android**: `.apk` scaricabile da GitHub Releases, buildato automaticamente da `.github/workflows/release.yml` via EAS Build a ogni tag `v*.*.*`. Richiede un account Expo (gratuito) con secret `EXPO_TOKEN` impostato nel repo, e un progetto EAS collegato (`eas init`, una tantum).
+- **iOS**: nessuna distribuzione pubblica in questo giro (evita i 99$/anno Apple Developer). Testabile solo in locale via `npx expo run:ios`.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Setup EAS (una tantum, prima del primo tag)
 
-## Join the community
+```bash
+npm install -g eas-cli
+eas login
+eas init
+```
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`eas init` scrive un `projectId` in `app.json` — va committato.

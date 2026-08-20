@@ -7,13 +7,21 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// Stessi token di frontend/src/app.css (app desktop) dove ha senso portarli
+// su mobile — i colori per categoria restano presi a runtime da
+// GET /api/categories, non duplicati qui.
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#281e6c',
+    background: '#f8f9fa',
+    backgroundElement: '#ffffff',
+    backgroundSelected: '#e0e7ff',
+    textSecondary: '#173f8e',
+    textMuted: '#97a1b9',
+    border: '#5b95e09b',
+    accent: '#8c87c0',
+    success: '#16a34a',
+    danger: '#ef4444',
   },
   dark: {
     text: '#ffffff',
@@ -21,6 +29,11 @@ export const Colors = {
     backgroundElement: '#212225',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
+    textMuted: '#7d818a',
+    border: '#3a3d42',
+    accent: '#8c87c0',
+    success: '#22c55e',
+    danger: '#f87171',
   },
 } as const;
 
