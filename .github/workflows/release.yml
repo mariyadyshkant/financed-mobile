@@ -1,0 +1,48 @@
+name: Release
+
+# Builda l'APK Android con EAS Build e lo allega alla GitHub Release
+# corrispondente al tag pushato (es. v1.0.0) — stesso schema già usato in
+# finance-hub-desktop-app per gli installer desktop. iOS non è distribuito
+# pubblicamente in questo giro (nessun account Apple Developer a pagamento):
+# resta testabile solo in locale via `npx expo run:ios`.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installa dipendenze
+        run: npm ci
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build APK con EAS (remoto, attende il completamento)
+        run: eas build --platform android --profile preview --non-interactive --wait --json > /tmp/eas-build.json
+
+      - name: Scarica l'APK
+        run: |
+          URL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/eas-build.json')).at(-1).artifacts.buildUrl)")
+          curl -L "$URL" -o financed-mobile.apk
+
+      - name: Pubblica su GitHub Release
+        run: gh release create "${{ github.ref_name }}" financed-mobile.apk --title "${TAG#v}" --notes "Build Android automatica via EAS."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
